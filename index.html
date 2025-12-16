@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Curve Visualizer</title>
+  <!-- Bootstrap 4 CSS -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <!-- Outfit font -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Variables for Theming */
+    :root {
+      --bg-color: #f8f9fa;
+      --text-color: #212529;
+      --container-bg: #ffffff;
+      --navbar-bg: #ffffff;
+      --border-color: #dee2e6;
+      --input-bg: #ffffff;
+      --input-text: #495057;
+      --input-focus-border: #80bdff;
+      --input-focus-shadow: rgba(0, 123, 255, 0.25);
+      --btn-secondary-bg: #6c757d;
+      --btn-secondary-border: #6c757d;
+      --btn-secondary-text: #fff;
+      --card-bg: #ffffff;
+      --card-header-bg: #e9ecef;
+      --code-block-bg: #f1f3f5;
+      --doc-border: #dee2e6;
+      --shadow-color: rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark-mode {
+      --bg-color: #1a1a1a;
+      --text-color: #e0e0e0;
+      --container-bg: #1a1a1a;
+      --navbar-bg: #2d2d2d;
+      --border-color: #444;
+      --input-bg: #2d2d2d;
+      --input-text: #e0e0e0;
+      --input-focus-border: #666;
+      --input-focus-shadow: rgba(102, 102, 102, 0.25);
+      --btn-secondary-bg: #495057;
+      --btn-secondary-border: #495057;
+      --btn-secondary-text: #e0e0e0;
+      --card-bg: #2d2d2d;
+      --card-header-bg: #222;
+      --code-block-bg: #000;
+      --doc-border: #333;
+      --shadow-color: rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      background-color: var(--bg-color);
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-color);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Professional Navbar Styles */
+    .custom-navbar {
+      background-color: var(--navbar-bg);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 4px var(--shadow-color);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    
+    .navbar-brand {
+      color: var(--text-color) !important;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    #canvasContainer { 
+      position: relative;
+      border: 1px solid var(--border-color) !important;
+      background-color: transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-control {
+      background-color: var(--input-bg);
+      border-color: var(--border-color);
+      color: var(--input-text);
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .form-control:focus {
+      background-color: var(--input-bg);
+      border-color: var(--input-focus-border);
+      color: var(--input-text);
+      box-shadow: 0 0 0 0.2rem var(--input-focus-shadow);
+    }
+
+    .btn {
+      transition: all 0.2s;
+    }
+
+    .btn-secondary {
+      background-color: var(--btn-secondary-bg);
+      border-color: var(--btn-secondary-border);
+      color: var(--btn-secondary-text);
+    }
+
+    label, .form-check-label, span {
+      color: var(--text-color);
+    }
+
+    /* Documentation Section Styles */
+    .doc-container {
+      background-color: var(--container-bg); 
+      padding: 20px; 
+      border-radius: 10px;
+      border: 1px solid var(--doc-border);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .doc-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--doc-border);
+      color: var(--text-color);
+    }
+
+    .doc-card-header {
+      background-color: var(--card-header-bg);
+      border-bottom: 1px solid var(--doc-border);
+    }
+    
+    .code-block {
+      background: var(--code-block-bg); 
+      padding: 12px; 
+      border-radius: 5px; 
+      margin-bottom: 15px;
+      border: 1px solid var(--doc-border);
+      font-family: monospace;
+    }
+
+    .code-block-highlight {
+      background: rgba(0, 255, 255, 0.05);
+      padding: 12px; 
+      border-radius: 5px; 
+      border-left: 3px solid #00ffff; 
+      margin-bottom: 15px;
+    }
+    /* In light mode, adjust highlight visibility */
+    body:not(.dark-mode) .code-block-highlight {
+      background: rgba(0, 150, 200, 0.05);
+      border-left: 3px solid #0096c8;
+    }
+
+    /* Theme Switch */
+    .theme-switch-wrapper {
+      display: flex;
+      align-items: center;
+    }
+    .theme-switch {
+      display: inline-block;
+      height: 24px;
+      position: relative;
+      width: 48px;
+    }
+    .theme-switch input {
+      display: none;
+    }
+    .slider {
+      background-color: #ccc;
+      bottom: 0;
+      cursor: pointer;
+      left: 0;
+      position: absolute;
+      right: 0;
+      top: 0;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      background-color: #fff;
+      bottom: 4px;
+      content: "";
+      height: 16px;
+      left: 4px;
+      position: absolute;
+      transition: .4s;
+      width: 16px;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #2196F3;
+    }
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+  </style>
+</head>
+<body>
+<div class="container-fluid p-0">
+  <!-- Professional Navbar -->
+  <nav class="navbar navbar-expand-lg custom-navbar mb-4 px-4 py-3">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <!-- SVG Icon for Curve -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-primary">
+        <path d="M4 18s2-8 5-8 5 8 9 8 2-6 2-6"></path>
+      </svg>
+      Interactive Curve Visualizer
+    </a>
+    
+    <div class="ml-auto d-flex align-items-center">
+      <span class="mr-3 small text-uppercase font-weight-bold" style="opacity: 0.7; letter-spacing: 1px;">Theme</span>
+      <label class="theme-switch mb-0" for="themeToggle" title="Toggle Dark/Light Mode">
+        <input type="checkbox" id="themeToggle">
+        <div class="slider"></div>
+      </label>
+    </div>
+  </nav>
+
+  <div class="px-4">
+    <!-- Controls UI -->
+    <div class="d-flex flex-wrap align-items-center mb-2">
+      <div class="mr-4 mb-2">
+        <label for="curveType" class="mr-2 font-weight-bold">Curve Type:</label>
+        <select id="curveType" class="form-control form-control-sm d-inline-block w-auto">
+          <option>Linear Bézier</option>
+          <option>Quadratic Bézier</option>
+          <option>Cubic Bézier</option>
+          <option>Higher Order Bézier</option>
+          <option>Hermite</option>
+          <option>Linear Spline</option>
+          <option>Cardinal Spline</option>
+          <option>Catmull-Rom</option>
+          <option>B-Spline</option>
+          <option>NURBS</option>
+        </select>
+      </div>
+
+      <!-- New: Clamp B-Spline Ends -->
+      <div class="mr-4 mb-2" id="clampedBSplineControl" style="display: none;">
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="clampedBSpline">
+          <label class="form-check-label" for="clampedBSpline">Clamp B-Spline Ends</label>
+        </div>
+      </div>
+      <!-- New: Cardinal Spline Tension -->
+      <div class="mr-4 mb-2" id="cardinalTensionControl" style="display: none;">
+        <label for="cardinalTension" class="mr-2 font-weight-bold">Tension:</label>
+        <input type="range" id="cardinalTension" min="0" max="1" step="0.1" value="0.5" class="mr-2" style="width: 100px;">
+        <span id="tensionValue">0.5</span>
+      </div>
+      <!-- New: Hermite Tangent Rule -->
+      <div class="mr-4 mb-2" id="hermiteTangentControl" style="display: none;">
+        <label class="mr-2 font-weight-bold">Tangent Rule:</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="hermiteTangentRule" id="tangentRule13" value="0.33" checked>
+          <label class="form-check-label" for="tangentRule13">1/3</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="hermiteTangentRule" id="tangentRule12" value="0.5">
+          <label class="form-check-label" for="tangentRule12">1/2</label>
+        </div>
+      </div>
+      <div class="mb-2">
+        <span class="font-weight-bold mr-2">Show:</span>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="showCurve" checked>
+          <label class="form-check-label" for="showCurve">Curve</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="showVelocity">
+          <label class="form-check-label" for="showVelocity">Velocity</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="showAcceleration">
+          <label class="form-check-label" for="showAcceleration">Acceleration</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="showCurvature">
+          <label class="form-check-label" for="showCurvature">Curvature Vectors</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="showCurvatureCone">
+          <label class="form-check-label" for="showCurvatureCone">Curvature Comb</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="showTangents" checked>
+          <label class="form-check-label" for="showTangents">Tangents</label>
+        </div>
+      </div>
+      <div class="mb-2 w-100 d-flex align-items-center">
+        <span class="font-weight-bold mr-2">Actions:</span>
+        <button id="resetBtn" class="btn btn-danger btn-sm mr-2">Reset</button>
+        <button id="undoBtn" class="btn btn-secondary btn-sm mr-2" disabled>Undo (Ctrl+Z)</button>
+        <button id="redoBtn" class="btn btn-secondary btn-sm mr-4" disabled>Redo (Ctrl+Y)</button>
+      
+        <span class="font-weight-bold mr-2">Animation:</span>
+        <button id="playBtn" class="btn btn-success btn-sm mr-2">▶ Play</button>
+        <button id="pauseBtn" class="btn btn-warning btn-sm mr-2" disabled>⏸ Pause</button>
+        <button id="stopBtn" class="btn btn-secondary btn-sm mr-2" disabled>⏹ Stop</button>
+        <label for="animationSpeed" class="mr-1 ml-2 mb-0">Speed:</label>
+        <input type="range" id="animationSpeed" min="0.05" max="3" step="0.05" value="1" class="mr-2" style="width: 80px;">
+        <div class="form-check form-check-inline ml-2">
+          <input class="form-check-input" type="checkbox" id="showOscillatingCircle">
+          <label class="form-check-label" for="showOscillatingCircle">Oscillating Circle</label>
+        </div>
+      </div>
+    </div>
+    <!-- Canvas container -->
+    <div id="canvasContainer" class="mt-3 rounded"></div>
+  </div>
+</div>
+
+<!-- p5.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+<script>
+  let points = [];  // Array of control points
+  let draggingPointIndex = -1;
+  let draggingTangentIndex = -1;
+  let draggingTangentSide = 0; // 1 for positive direction, -1 for negative
+  let currentCurveType = 'Linear Bézier';
+  let canvasW, canvasH;
+   
+  // History system for undo/redo
+  let history = [];
+  let historyIndex = -1;
+  let maxHistorySize = 50;
+  let isDragging = false;
+   
+  // Point creation tracking
+  let pointCreationOrder = 0;
+   
+  // Animation system
+  let isAnimating = false;
+  let isPaused = false;
+  let animationT = 0;
+  let animationSpeed = 1;
+
+  let currentTrackingPoint = {x: 0, y: 0};
+  let trackingHistory = [];
+  let maxHistoryLength = 100;
+
+  // History management functions
+  function saveState() {
+    if (isDragging) return;
+    let state = JSON.stringify({points: points, curveType: currentCurveType});
+    history = history.slice(0, historyIndex + 1);
+    history.push(state);
+    if (history.length > maxHistorySize) {
+      history.shift();
+    } else {
+      historyIndex++;
+    }
+    updateUndoRedoButtons();
+  }
+   
+  function undo() {
+    if (historyIndex > 0) {
+      historyIndex--;
+      restoreState(history[historyIndex]);
+    }
+  }
+   
+  function redo() {
+    if (historyIndex < history.length - 1) {
+      historyIndex++;
+      restoreState(history[historyIndex]);
+    }
+  }
+   
+  function restoreState(stateStr) {
+    let state = JSON.parse(stateStr);
+    points = state.points;
+    currentCurveType = state.curveType;
+    document.getElementById('curveType').value = currentCurveType;
+    updateUndoRedoButtons();
+    redraw();
+  }
+   
+  function updateUndoRedoButtons() {
+    document.getElementById('undoBtn').disabled = (historyIndex <= 0);
+    document.getElementById('redoBtn').disabled = (historyIndex >= history.length - 1);
+  }
+   
+  function resetCanvas() {
+    points = [];
+    currentCurveType = 'Linear Bézier';
+    document.getElementById('curveType').value = currentCurveType;
+    history = [];
+    historyIndex = -1;
+    stopAnimation();
+    saveState();
+    redraw();
+  }
+   
+  // Animation functions
+  function startAnimation() {
+    if (points.length < 2) return;
+    isAnimating = true;
+    isPaused = false;
+    animationT = 0;
+    trackingHistory = [];
+    updateAnimationButtons();
+    loop();
+  }
+   
+  function pauseAnimation() {
+    if (isAnimating) {
+      isAnimating = false;
+      isPaused = true;
+      updateAnimationButtons();
+      // Keep drawing loop active to show paused state
+      redraw();
+    }
+  }
+   
+  function stopAnimation() {
+    isAnimating = false;
+    isPaused = false;
+    animationT = 0;
+    trackingHistory = [];
+    updateAnimationButtons();
+    noLoop();
+    redraw();
+  }
+   
+  function updateAnimationButtons() {
+    document.getElementById('playBtn').disabled = isAnimating;
+    document.getElementById('pauseBtn').disabled = !isAnimating; 
+    document.getElementById('stopBtn').disabled = !isAnimating && !isPaused;
+  }
+   
+  function getPointOnCurve(t, curvePoints, curveVelocities, curveAccelerations) {
+    if (!curvePoints || curvePoints.length === 0) return null;
+     
+    let totalLength = curvePoints.length;
+    let index = Math.floor(t * (totalLength - 1));
+    let fraction = (t * (totalLength - 1)) - index;
+     
+    index = Math.max(0, Math.min(totalLength - 1, index));
+    let nextIndex = Math.min(totalLength - 1, index + 1);
+     
+    let point = curvePoints[index];
+    let velocity = curveVelocities && curveVelocities[index] ? curveVelocities[index] : {x: 0, y: 0};
+    let acceleration = curveAccelerations && curveAccelerations[index] ? curveAccelerations[index] : {x: 0, y: 0};
+     
+    return {
+      position: point,
+      velocity: velocity,
+      acceleration: acceleration,
+      t: t
+    };
+  }
+   
+  function calculateOscillatingCircle(velocity, acceleration, position) {
+    let vx = velocity.x, vy = velocity.y;
+    let ax = acceleration.x, ay = acceleration.y;
+     
+    let speed = sqrt(vx*vx + vy*vy);
+    if (speed < 1e-6) return null;
+     
+    let crossProduct = vx * ay - vy * ax;
+    let curvature = abs(crossProduct) / pow(speed, 3);
+     
+    if (curvature < 1e-6) return null;
+     
+    let radius = 1 / curvature;
+     
+    let tx = vx / speed;
+    let ty = vy / speed;
+     
+    let nx = -ty;
+    let ny = tx;
+     
+    if (crossProduct < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+     
+    let centerX = position.x + nx * radius;
+    let centerY = position.y + ny * radius;
+     
+    return {
+      centerX: centerX,
+      centerY: centerY,
+      radius: radius,
+      curvature: curvature
+    };
+  }
+   
+  function setup() {
+    canvasW = document.getElementById('canvasContainer').clientWidth;
+    canvasH = 600;
+    let cnv = createCanvas(canvasW, canvasH);
+    cnv.parent('canvasContainer');
+    textFont('Outfit');
+    textSize(12);
+
+    // Theme toggle listener
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('change', function(e) {
+      if(e.target.checked) {
+        document.body.classList.add('dark-mode');
+      } else {
+        document.body.classList.remove('dark-mode');
+      }
+      redraw(); 
+    });
+     
+    document.getElementById('curveType').addEventListener('change', function() {
+      saveState();
+      currentCurveType = this.value;
+       
+      let tensionControl = document.getElementById('cardinalTensionControl');
+      let hermiteControl = document.getElementById('hermiteTangentControl');
+      let bsplineControl = document.getElementById('clampedBSplineControl');
+       
+      if (currentCurveType == 'Cardinal Spline') {
+        tensionControl.style.display = 'block';
+      } else {
+        tensionControl.style.display = 'none';
+      }
+       
+      if (currentCurveType == 'Hermite') {
+        hermiteControl.style.display = 'block';
+        if (points.length === 0) {
+          addDefaultHermitePoints();
+        } else {
+          calculateHermiteTangents();
+        }
+      } else {
+        hermiteControl.style.display = 'none';
+      }
+       
+      if (currentCurveType == 'B-Spline') {
+        bsplineControl.style.display = 'block';
+      } else {
+        bsplineControl.style.display = 'none';
+      }
+       
+      redraw();
+      setTimeout(saveState, 10);
+    });
+
+     
+    document.getElementById('showCurve').addEventListener('change', function() { redraw(); });
+    document.getElementById('showVelocity').addEventListener('change', function() { redraw(); });
+    document.getElementById('showAcceleration').addEventListener('change', function() { redraw(); });
+    document.getElementById('showCurvature').addEventListener('change', function() { redraw(); });
+    document.getElementById('showCurvatureCone').addEventListener('change', function() { 
+      if (this.checked && points.length === 0) {
+        addDefaultCurvePoints();
+      }
+      redraw(); 
+    });
+    document.getElementById('showTangents').addEventListener('change', function() { redraw(); });
+    let clampCB = document.getElementById('clampedBSpline');
+    if (clampCB) {
+      clampCB.addEventListener('change', function() {
+        redraw();
+      });
+    }
+     
+    document.getElementById('resetBtn').addEventListener('click', function() {
+      if (confirm('Are you sure you want to clear all points and reset?')) {
+        resetCanvas();
+      }
+    });
+    document.getElementById('undoBtn').addEventListener('click', undo);
+    document.getElementById('redoBtn').addEventListener('click', redo);
+     
+    document.getElementById('playBtn').addEventListener('click', startAnimation);
+    document.getElementById('pauseBtn').addEventListener('click', pauseAnimation);
+    document.getElementById('stopBtn').addEventListener('click', stopAnimation);
+     
+    document.getElementById('animationSpeed').addEventListener('input', function() {
+      animationSpeed = parseFloat(this.value);
+    });
+     
+    document.getElementById('cardinalTension').addEventListener('input', function() {
+      document.getElementById('tensionValue').textContent = this.value;
+      if (currentCurveType == 'Cardinal Spline') {
+        redraw();
+      }
+    });
+     
+    document.querySelectorAll('input[name="hermiteTangentRule"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        if (currentCurveType == 'Hermite') {
+          calculateHermiteTangents();
+          redraw();
+        }
+      });
+    });
+     
+    function addDefaultCurvePoints() {
+      points = [];
+      let centerX = canvasW / 2;
+      let centerY = canvasH / 2;
+       
+      points.push({x: centerX - 120, y: centerY + 40, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+      points.push({x: centerX - 40, y: centerY - 60, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+      points.push({x: centerX + 40, y: centerY + 60, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+      points.push({x: centerX + 120, y: centerY - 40, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+       
+      if (currentCurveType == 'Hermite') {
+        calculateHermiteTangents();
+      }
+    }
+
+    function addDefaultHermitePoints() {
+      points = [];
+      let centerX = canvasW / 2;
+      let centerY = canvasH / 2;
+       
+      points.push({x: centerX - 150, y: centerY - 50, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+      points.push({x: centerX - 50, y: centerY - 80, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+      points.push({x: centerX + 50, y: centerY + 80, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+      points.push({x: centerX + 150, y: centerY + 50, w: 1.0, tangentX: 0, tangentY: 0, creationOrder: pointCreationOrder++});
+       
+      calculateHermiteTangents();
+    }
+     
+    function calculateHermiteTangents() {
+      if (points.length < 2) return;
+      let tangentRule = parseFloat(document.querySelector('input[name="hermiteTangentRule"]:checked').value);
+       
+      for (let i = 0; i < points.length; i++) {
+        let p = points[i];
+        if (i === 0) {
+          if (points.length > 1) {
+            let p1 = points[1];
+            let dx = p1.x - p.x;
+            let dy = p1.y - p.y;
+            let distance = Math.sqrt(dx*dx + dy*dy);
+            if (distance > 0) {
+              let tangentLength = distance * tangentRule;
+              p.tangentX = (dx / distance) * tangentLength;
+              p.tangentY = (dy / distance) * tangentLength;
+            }
+          }
+        } else if (i === points.length - 1) {
+          let prev = points[i-1];
+          let dx = p.x - prev.x;
+          let dy = p.y - prev.y;
+          let distance = Math.sqrt(dx*dx + dy*dy);
+          if (distance > 0) {
+            let tangentLength = distance * tangentRule;
+            p.tangentX = (dx / distance) * tangentLength;
+            p.tangentY = (dy / distance) * tangentLength;
+          }
+        } else {
+          let prev = points[i-1];
+          let next = points[i+1];
+          let dx = next.x - prev.x;
+          let dy = next.y - prev.y;
+          let dirDistance = Math.sqrt(dx*dx + dy*dy);
+          let distToPrev = Math.sqrt((p.x - prev.x)**2 + (p.y - prev.y)**2);
+          let distToNext = Math.sqrt((next.x - p.x)**2 + (next.y - p.y)**2);
+          let avgDistance = (distToPrev + distToNext) / 2;
+          if (dirDistance > 0) {
+            let tangentLength = avgDistance * tangentRule;
+            p.tangentX = (dx / dirDistance) * tangentLength;
+            p.tangentY = (dy / dirDistance) * tangentLength;
+          }
+        }
+      }
+       
+      if (points.length >= 2) {
+        let p0 = points[0];
+        let p1 = points[1];
+        let h1_x = p1.x - p1.tangentX;
+        let h1_y = p1.y - p1.tangentY;
+        let dx_to_h1 = h1_x - p0.x;
+        let dy_to_h1 = h1_y - p0.y;
+        let distance_to_h1 = Math.sqrt(dx_to_h1*dx_to_h1 + dy_to_h1*dy_to_h1);
+        if (distance_to_h1 > 0) {
+          let tangentLength = distance_to_h1 * tangentRule;
+          p0.tangentX = (dx_to_h1 / distance_to_h1) * tangentLength;
+          p0.tangentY = (dy_to_h1 / distance_to_h1) * tangentLength;
+        }
+         
+        if (points.length >= 2) {
+          let lastIdx = points.length - 1;
+          let pn = points[lastIdx];
+          let prev = points[lastIdx - 1];
+          let hn1_x = prev.x + prev.tangentX;
+          let hn1_y = prev.y + prev.tangentY;
+          let dx_from_hn1 = pn.x - hn1_x;
+          let dy_from_hn1 = pn.y - hn1_y;
+          let distance_from_hn1 = Math.sqrt(dx_from_hn1*dx_from_hn1 + dy_from_hn1*dy_from_hn1);
+          if (distance_from_hn1 > 0) {
+            let tangentLength = distance_from_hn1 * tangentRule;
+            pn.tangentX = (dx_from_hn1 / distance_from_hn1) * tangentLength;
+            pn.tangentY = (dy_from_hn1 / distance_from_hn1) * tangentLength;
+          }
+        }
+      }
+    }
+     
+    document.getElementById('showOscillatingCircle').addEventListener('change', function() {
+      trackingHistory = [];
+      redraw();
+    });
+     
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          undo();
+        } else if ((e.key === 'y') || (e.key === 'z' && e.shiftKey)) {
+          e.preventDefault();
+          redo();
+        }
+      }
+    });
+     
+    saveState();
+    updateAnimationButtons();
+    noLoop();
+  }
+   
+  function windowResized() {
+    canvasW = document.getElementById('canvasContainer').clientWidth;
+    resizeCanvas(canvasW, canvasH);
+    redraw();
+  }
+
+  function drawCurvatureCones(velocities, accelerations) {
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    let curvatureScale = 3000;
+    let minConeSpacing = 50; 
+    let lastDrawnX = -1000;
+    let lastDrawnY = -1000;
+
+    for (let i = 0; i < velocities.length; i++) {
+      let v = velocities[i];
+      let a = accelerations[i];
+      
+      if (dist(v.px, v.py, lastDrawnX, lastDrawnY) < minConeSpacing) continue;
+
+      let speed = Math.sqrt(v.x * v.x + v.y * v.y);
+      if (speed > 0.01) {
+        let curvature = (v.x * a.y - v.y * a.x) / Math.pow(speed, 3);
+        let normalX = -v.y / speed;
+        let normalY = v.x / speed;
+          
+        let coneLength = Math.abs(curvature) * curvatureScale;
+        let coneWidth = coneLength * 0.5;
+          
+        if (Math.abs(curvature) > 0.0008) {
+          lastDrawnX = v.px;
+          lastDrawnY = v.py;
+
+          let tipX = v.px + normalX * coneLength * Math.sign(curvature);
+          let tipY = v.py + normalY * coneLength * Math.sign(curvature);
+            
+          let perpX = normalY;
+          let perpY = -normalX;
+          let base1X = v.px + perpX * coneWidth/2;
+          let base1Y = v.py + perpY * coneWidth/2;
+          let base2X = v.px - perpX * coneWidth/2;
+          let base2Y = v.py - perpY * coneWidth/2;
+            
+          let coneStroke, coneFill;
+          if (curvature > 0) {
+            if (isDarkMode) {
+              coneStroke = color(255, 80, 80, 200); 
+              coneFill = color(255, 50, 50, 60);
+            } else {
+              coneStroke = color(200, 0, 0, 180);
+              coneFill = color(255, 0, 0, 40);
+            }
+          } else {
+            if (isDarkMode) {
+              coneStroke = color(80, 80, 255, 200); 
+              coneFill = color(50, 50, 255, 60);
+            } else {
+              coneStroke = color(0, 0, 200, 180);
+              coneFill = color(0, 0, 255, 40);
+            }
+          }
+
+          noStroke();
+          fill(coneFill);
+          beginShape();
+          vertex(base1X, base1Y);
+          vertex(tipX, tipY);
+          vertex(base2X, base2Y);
+          endShape(CLOSE);
+
+          stroke(coneStroke);
+          strokeWeight(1.5);
+          noFill();
+            
+          beginShape();
+          for (let t = 0; t <= 1; t += 0.1) {
+            let ctrlX = base1X + (tipX - base1X) * 0.7; 
+            let ctrlY = base1Y + (tipY - base1Y) * 0.7;
+            let x = lerp(lerp(base1X, ctrlX, t), lerp(ctrlX, tipX, t), t);
+            let y = lerp(lerp(base1Y, ctrlY, t), lerp(ctrlY, tipY, t), t);
+            vertex(x, y);
+          }
+          endShape();
+            
+          beginShape();
+          for (let t = 0; t <= 1; t += 0.1) {
+            let ctrlX = base2X + (tipX - base2X) * 0.7;
+            let ctrlY = base2Y + (tipY - base2Y) * 0.7;
+            let x = lerp(lerp(base2X, ctrlX, t), lerp(ctrlX, tipX, t), t);
+            let y = lerp(lerp(base2Y, ctrlY, t), lerp(ctrlY, tipY, t), t);
+            vertex(x, y);
+          }
+          endShape();
+            
+          beginShape();
+          for (let t = 0; t <= 1; t += 0.2) {
+            let x = lerp(base1X, base2X, t);
+            let y = lerp(base1Y, base2Y, t);
+            vertex(x, y);
+          }
+          endShape();
+        }
+      }
+    }
+  }
+   
+  function draw() {
+    clear();
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    background(isDarkMode ? 30 : 255);
+    const fgColor = isDarkMode ? 255 : 30;
+    const defaultLineColor = isDarkMode ? 100 : 200;
+    const tangentColor = isDarkMode ? color(0, 255, 255) : color(0, 150, 200);
+    const tangentAlpha = isDarkMode ? 40 : 80;
+
+    let labelText = "Tangents";
+    if (currentCurveType.includes("Bézier") || currentCurveType.includes("B-Spline") || currentCurveType === "NURBS") {
+       labelText = "Control Polygon";
+    } else if (currentCurveType === "Hermite") {
+       labelText = "Tangent Handles";
+    } else {
+       labelText = "Tangent Vectors"; 
+    }
+    let labelEl = document.querySelector('label[for="showTangents"]');
+    if(labelEl) labelEl.textContent = labelText;
+
+    let showCurve = document.getElementById('showCurve').checked;
+    let showVelocity = document.getElementById('showVelocity').checked;
+    let showAcceleration = document.getElementById('showAcceleration').checked;
+    let showCurvature = document.getElementById('showCurvature').checked;
+    let showCurvatureCone = document.getElementById('showCurvatureCone').checked;
+    let showTangents = document.getElementById('showTangents').checked;
+     
+    if (isAnimating && points.length >= 2) {
+      animationT += 0.005 * animationSpeed;
+      if (animationT > 1) {
+        animationT = 0;
+        trackingHistory = [];
+      }
+    }
+     
+    strokeWeight(1);
+    if (showTangents) {
+      stroke(tangentColor);
+      fill(tangentColor);
+      if (currentCurveType.includes('Bézier')) {
+        for (let i = 0; i < points.length - 1; i++) {
+          let isUsed = true;
+          if (currentCurveType == 'Quadratic Bézier') {
+            isUsed = (i < 2);
+          } else if (currentCurveType == 'Cubic Bézier') {
+            isUsed = (i < 3);
+          }
+           
+          if (isUsed) {
+            stroke(red(tangentColor), green(tangentColor), blue(tangentColor), 255);
+          } else {
+            stroke(red(tangentColor), green(tangentColor), blue(tangentColor), tangentAlpha);
+          }
+          line(points[i].x, points[i].y, points[i+1].x, points[i+1].y);
+        }
+        stroke(tangentColor);
+        for (let i = 0; i < points.length; i++) {
+          if ((currentCurveType == 'Quadratic Bézier' && (i == 0 || i == 2)) ||
+              (currentCurveType == 'Cubic Bézier' && (i == 0 || i == 3)) ||
+              (currentCurveType == 'Higher Order Bézier' && (i == 0 || i == points.length-1))) {
+            fill(fgColor);
+          } else {
+            fill(tangentColor);
+          }
+          noStroke();
+          ellipse(points[i].x, points[i].y, 8, 8);
+          stroke(tangentColor);
+        }
+      } else if (currentCurveType == 'Hermite' || currentCurveType == 'Catmull-Rom' || currentCurveType == 'Cardinal Spline' || currentCurveType == 'Linear Spline') {
+        stroke(defaultLineColor);
+        noFill();
+        for (let i = 0; i < points.length - 1; i++) {
+          line(points[i].x, points[i].y, points[i+1].x, points[i+1].y);
+        }
+        for (let i = 0; i < points.length; i++) {
+          noStroke();
+          fill(fgColor);
+          ellipse(points[i].x, points[i].y, 8, 8);
+          if (currentCurveType == 'Hermite') {
+            let p = points[i];
+            let tx = p.tangentX || 0;
+            let ty = p.tangentY || 0;
+             
+            if (tx !== 0 || ty !== 0) {
+              let hx1 = p.x + tx;
+              let hy1 = p.y + ty;
+              let hx2 = p.x - tx;
+              let hy2 = p.y - ty;
+               
+              stroke(tangentColor); 
+              strokeWeight(1);
+              line(p.x, p.y, hx1, hy1);
+              line(p.x, p.y, hx2, hy2);
+               
+              noStroke();
+              fill(tangentColor);
+              ellipse(hx1, hy1, 6, 6);
+              ellipse(hx2, hy2, 6, 6);
+               
+              let magnitude = Math.sqrt(tx*tx + ty*ty);
+              fill(isDarkMode ? color(255, 255, 0) : color(200, 0, 0));
+              textAlign(CENTER, CENTER);
+              textSize(9);
+              text(`h${i}`, p.x, p.y - 15);
+              text(`|T|=${magnitude.toFixed(1)}`, p.x, p.y - 25);
+            }
+          } else if (currentCurveType == 'Cardinal Spline') {
+            let tension = parseFloat(document.getElementById('cardinalTension').value);
+            let tangentX = 0, tangentY = 0;
+             
+            if (i == 0 && points.length > 1) {
+              tangentX = tension * (points[1].x - points[i].x);
+              tangentY = tension * (points[1].y - points[i].y);
+            } else if (i == points.length - 1 && points.length > 1) {
+              tangentX = tension * (points[i].x - points[i-1].x);
+              tangentY = tension * (points[i].y - points[i-1].y);
+            } else if (points.length > 2) {
+              tangentX = tension * (points[i+1].x - points[i-1].x);
+              tangentY = tension * (points[i+1].y - points[i-1].y);
+            }
+             
+            if (tangentX !== 0 || tangentY !== 0) {
+              let hx = points[i].x + tangentX/3;
+              let hy = points[i].y + tangentY/3;
+               
+              stroke(255, 165, 0);
+              line(points[i].x, points[i].y, hx, hy);
+               
+              noStroke();
+              fill(255, 165, 0);
+              ellipse(hx, hy, 6, 6);
+               
+              let magnitude = Math.sqrt(tangentX*tangentX + tangentY*tangentY);
+              fill(isDarkMode ? color(255, 255, 0) : color(200, 0, 0));
+              textAlign(CENTER, CENTER);
+              textSize(10);
+              text(magnitude.toFixed(1), points[i].x, points[i].y - 15);
+            }
+          } else if (currentCurveType == 'Catmull-Rom') {
+            let tx = 0, ty = 0;
+            if (i == 0 && points.length > 1) {
+              tx = (points[1].x - points[0].x) * 0.5;
+              ty = (points[1].y - points[0].y) * 0.5;
+            } else if (i == points.length - 1 && points.length > 1) {
+              tx = (points[i].x - points[i-1].x) * 0.5;
+              ty = (points[i].y - points[i-1].y) * 0.5;
+            } else if (points.length > 2) {
+              tx = (points[i+1].x - points[i-1].x) * 0.5;
+              ty = (points[i+1].y - points[i-1].y) * 0.5;
+            }
+            
+            let hx1 = points[i].x + tx/3;
+            let hy1 = points[i].y + ty/3;
+            let hx2 = points[i].x - tx/3;
+            let hy2 = points[i].y - ty/3;
+             
+            stroke(tangentColor);
+            line(points[i].x, points[i].y, hx1, hy1);
+            line(points[i].x, points[i].y, hx2, hy2);
+             
+            noStroke();
+            fill(tangentColor);
+            ellipse(hx1, hy1, 6, 6);
+            ellipse(hx2, hy2, 6, 6);
+          }
+        }
+      } else if (currentCurveType == 'B-Spline' || currentCurveType == 'NURBS') {
+        stroke(tangentColor);
+        for (let i = 0; i < points.length - 1; i++) {
+          line(points[i].x, points[i].y, points[i+1].x, points[i+1].y);
+        }
+        for (let i = 0; i < points.length; i++) {
+          noStroke();
+          fill(tangentColor);
+          ellipse(points[i].x, points[i].y, 8, 8);
+        }
+      }
+       
+      if (currentCurveType == 'Hermite' && points.length > 1) {
+        for (let i = 0; i < points.length - 1; i++) {
+          let p1 = points[i];
+          let p2 = points[i + 1];
+           
+          if (p1.tangentX && p1.tangentY && p2.tangentX && p2.tangentY) {
+            let h1x = p1.x + p1.tangentX;
+            let h1y = p1.y + p1.tangentY;
+            let h2x = p2.x - p2.tangentX;
+            let h2y = p2.y - p2.tangentY;
+             
+            let handleConnectColor = isDarkMode ? color(255, 255, 0, 80) : color(200, 150, 0, 80);
+            stroke(handleConnectColor);
+            strokeWeight(1);
+            line(p1.x, p1.y, h1x, h1y);
+            line(h1x, h1y, h2x, h2y);
+            line(h2x, h2y, p2.x, p2.y);
+          }
+        }
+      }
+    } else {
+      fill(fgColor);
+      noStroke();
+      for (let p of points) {
+        ellipse(p.x, p.y, 5, 5);
+      }
+    }
+     
+    if (points.length == 0) return;
+     
+    let curvePoints = [];
+    let curveVelocities = [];
+    let curveAccelerations = [];
+     
+    if (currentCurveType == 'Linear Bézier') {
+      for (let pt of points) {
+        curvePoints.push({x: pt.x, y: pt.y});
+      }
+      if (showVelocity || showAcceleration || showCurvature || showCurvatureCone) {
+        for (let i = 0; i < points.length - 1; i++) {
+          let vx = points[i+1].x - points[i].x;
+          let vy = points[i+1].y - points[i].y;
+          let segMidX = (points[i].x + points[i+1].x) / 2;
+          let segMidY = (points[i].y + points[i+1].y) / 2;
+          let vmag = sqrt(vx*vx + vy*vy);
+          if (vmag !== 0) {
+            vx /= vmag;
+            vy /= vmag;
+          }
+          curveVelocities.push({x: vx, y: vy, px: segMidX, py: segMidY});
+          curveAccelerations.push({x: 0, y: 0, px: segMidX, py: segMidY});
+        }
+      }
+    } else if (currentCurveType == 'Quadratic Bézier') {
+      if (points.length >= 3) {
+        let [p0, p1, p2] = points;
+        let steps = 100;
+        for (let j = 0; j <= steps; j++) {
+          let t = j / steps;
+          let mt = 1 - t;
+          let x = mt*mt * p0.x + 2*mt*t * p1.x + t*t * p2.x;
+          let y = mt*mt * p0.y + 2*mt*t * p1.y + t*t * p2.y;
+          curvePoints.push({x: x, y: y});
+          if (showVelocity || showAcceleration || showCurvature || showCurvatureCone) {
+            let dx = 2*mt * (p1.x - p0.x) + 2*t * (p2.x - p1.x);
+            let dy = 2*mt * (p1.y - p0.y) + 2*t * (p2.y - p1.y);
+            curveVelocities.push({x: dx, y: dy, px: x, py: y});
+            let ddx = 2 * (p2.x - 2*p1.x + p0.x);
+            let ddy = 2 * (p2.y - 2*p1.y + p0.y);
+            curveAccelerations.push({x: ddx, y: ddy, px: x, py: y});
+          }
+        }
+      }
+    } else if (currentCurveType == 'Cubic Bézier') {
+      if (points.length >= 4) {
+        let [p0, p1, p2, p3] = points;
+        let steps = 100;
+        for (let j = 0; j <= steps; j++) {
+          let t = j / steps;
+          let mt = 1 - t;
+          let a = mt*mt*mt;
+          let b = 3 * mt*mt * t;
+          let c = 3 * mt * t*t;
+          let d = t*t*t;
+          let x = a*p0.x + b*p1.x + c*p2.x + d*p3.x;
+          let y = a*p0.y + b*p1.y + c*p2.y + d*p3.y;
+          curvePoints.push({x: x, y: y});
+          if (showVelocity || showAcceleration || showCurvature || showCurvatureCone) {
+            let dx = 3*mt*mt * (p1.x - p0.x) + 6*mt*t * (p2.x - p1.x) + 3*t*t * (p3.x - p2.x);
+            let dy = 3*mt*mt * (p1.y - p0.y) + 6*mt*t * (p2.y - p1.y) + 3*t*t * (p3.y - p2.y);
+            curveVelocities.push({x: dx, y: dy, px: x, py: y});
+            let ddx = 6*mt * (p2.x - 2*p1.x + p0.x) + 6*t * (p3.x - 2*p2.x + p1.x);
+            let ddy = 6*mt * (p2.y - 2*p1.y + p0.y) + 6*t * (p3.y - 2*p2.y + p1.y);
+            curveAccelerations.push({x: ddx, y: ddy, px: x, py: y});
+          }
+        }
+      }
+    } else if (currentCurveType == 'Higher Order Bézier') {
+      if (points.length >= 2) {
+        let N = points.length;
+        let degree = N - 1;
+        let binom = [1];
+        for (let i = 1; i <= degree; i++) {
+          binom[i] = binom[i-1] * (degree - (i-1)) / i;
+        }
+        let steps = 100;
+        for (let j = 0; j <= steps; j++) {
+          let t = j / steps;
+          let mt = 1 - t;
+          let bx = 0, by = 0;
+          for (let i = 0; i < N; i++) {
+            let coeff = binom[i] * pow(mt, degree - i) * pow(t, i);
+            bx += coeff * points[i].x;
+            by += coeff * points[i].y;
+          }
+          curvePoints.push({x: bx, y: by});
+          if (showVelocity || showAcceleration || showCurvature || showCurvatureCone) {
+            let t2 = min(t + 0.001, 1);
+            let mt2 = 1 - t2;
+            let bx2 = 0, by2 = 0;
+            for (let i = 0; i < N; i++) {
+              let coeff2 = binom[i] * pow(mt2, degree - i) * pow(t2, i);
+              bx2 += coeff2 * points[i].x;
+              by2 += coeff2 * points[i].y;
+            }
+            let dx = (bx2 - bx) / (t2 - t);
+            let dy = (by2 - by) / (t2 - t);
+            curveVelocities.push({x: dx, y: dy, px: bx, py: by});
+            let t3 = min(t + 0.002, 1);
+            let mt3 = 1 - t3;
+            let bx3 = 0, by3 = 0;
+            for (let i = 0; i < N; i++) {
+              let coeff3 = binom[i] * pow(mt3, degree - i) * pow(t3, i);
+              bx3 += coeff3 * points[i].x;
+              by3 += coeff3 * points[i].y;
+            }
+            let dx2 = (bx3 - bx2) / (t3 - t2);
+            let dy2 = (by3 - by2) / (t3 - t2);
+            let ddx = (dx2 - dx) / (t3 - t);
+            let ddy = (dy2 - dy) / (t3 - t);
+            curveAccelerations.push({x: ddx, y: ddy, px: bx, py: by});
+          }
+        }
+      }
+    } else if (currentCurveType == 'Linear Spline') {
+      if (points.length >= 2) {
+        for (let i = 0; i < points.length - 1; i++) {
+          let p0 = points[i];
+          let p1 = points[i+1];
+          let steps = 10;
+          for (let j = 0; j <= steps; j++) {
+            let t = j / steps;
+            let x = p0.x + t * (p1.x - p0.x);
+            let y = p0.y + t * (p1.y - p0.y);
+            curvePoints.push({x: x, y: y});
+            if (showVelocity || showAcceleration || showCurvature || showCurvatureCone) {
+              let dx = p1.x - p0.x;
+              let dy = p1.y - p0.y;
+              curveVelocities.push({x: dx, y: dy, px: x, py: y});
+              curveAccelerations.push({x: 0, y: 0, px: x, py: y});
+            }
+          }
+        }
+      }
+    } else if (currentCurveType == 'Hermite' || currentCurveType == 'Catmull-Rom' || currentCurveType == 'Cardinal Spline') {
+      if (points.length >= 2) {
+        for (let i = 0; i < points.length - 1; i++) {
+          let p0 = points[i];
+          let p1 = points[i+1];
+          let m0x, m0y, m1x, m1y;
+          if (currentCurveType == 'Hermite') {
+            m0x = p0.tangentX || 0;
+            m0y = p0.tangentY || 0;
+            m1x = p1.tangentX || 0;
+            m1y = p1.tangentY || 0;
+          } else if (currentCurveType == 'Cardinal Spline') {
+            let tension = parseFloat(document.getElementById('cardinalTension').value);
+            if (i == 0) {
+              m0x = tension * (p1.x - p0.x);
+              m0y = tension * (p1.y - p0.y);
+            } else {
+              let prev = points[i-1];
+              m0x = tension * (p1.x - prev.x);
+              m0y = tension * (p1.y - prev.y);
+            }
+            if (i + 1 == points.length - 1) {
+              m1x = tension * (p1.x - p0.x);
+              m1y = tension * (p1.y - p0.y);
+            } else {
+              let next = points[i+2];
+              m1x = tension * (next.x - p0.x);
+              m1y = tension * (next.y - p0.y);
+            }
+          } else if (currentCurveType == 'Catmull-Rom') {
+            let tension = 0.5;
+            if (i == 0) {
+              m0x = tension * (p1.x - p0.x);
+              m0y = tension * (p1.y - p0.y);
+            } else {
+              let prev = points[i-1];
+              m0x = tension * (p1.x - prev.x);
+              m0y = tension * (p1.y - prev.y);
+            }
+            if (i + 1 == points.length - 1) {
+              m1x = tension * (p1.x - p0.x);
+              m1y = tension * (p1.y - p0.y);
+            } else {
+              let next = points[i+2];
+              m1x = tension * (next.x - p0.x);
+              m1y = tension * (next.y - p0.y);
+            }
+          }
+          let steps = 50;
+          let segmentPoints = [];
+          for (let j = 0; j <= steps; j++) {
+            let t = j / steps;
+            let t2 = t * t;
+            let t3 = t2 * t;
+            let h00 = 2*t3 - 3*t2 + 1;
+            let h10 = t3 - 2*t2 + t;
+            let h01 = -2*t3 + 3*t2;
+            let h11 = t3 - t2;
+            let x = h00 * p0.x + h10 * m0x + h01 * p1.x + h11 * m1x;
+            let y = h00 * p0.y + h10 * m0y + h01 * p1.y + h11 * m1y;
+            segmentPoints.push({x: x, y: y});
+            if (showVelocity || showAcceleration || showCurvature || showCurvatureCone) {
+              let dh00 = 6*t2 - 6*t;
+              let dh10 = 3*t2 - 4*t + 1;
+              let dh01 = -6*t2 + 6*t;
+              let dh11 = 3*t2 - 2*t;
+              let dx = dh00 * p0.x + dh10 * m0x + dh01 * p1.x + dh11 * m1x;
+              let dy = dh00 * p0.y + dh10 * m0y + dh01 * p1.y + dh11 * m1y;
+              curveVelocities.push({x: dx, y: dy, px: x, py: y});
+              let ddh00 = 12*t - 6;
+              let ddh10 = 6*t - 4;
+              let ddh01 = -12*t + 6;
+              let ddh11 = 6*t - 2;
+              let ddx = ddh00 * p0.x + ddh10 * m0x + ddh01 * p1.x + ddh11 * m1x;
+              let ddy = ddh00 * p0.y + ddh10 * m0y + ddh01 * p1.y + ddh11 * m1y;
+              curveAccelerations.push({x: ddx, y: ddy, px: x, py: y});
+            }
+          }
+          for (let pt of segmentPoints) {
+            curvePoints.push(pt);
+          }
+        }
+      }
+    } else if (currentCurveType == 'B-Spline' || currentCurveType == 'NURBS') {
+      if (points.length >= 4) {
+        let clampCB = document.getElementById('clampedBSpline');
+        let useClamped = clampCB && clampCB.checked && points.length >= 2;
+        let ctrlPoints;
+        if (useClamped) {
+          ctrlPoints = [];
+          ctrlPoints.push(points[0]);
+          ctrlPoints.push(points[0]);
+          for (let k = 0; k < points.length; k++) {
+            ctrlPoints.push(points[k]);
+          }
+          ctrlPoints.push(points[points.length - 1]);
+          ctrlPoints.push(points[points.length - 1]);
+        } else {
+          ctrlPoints = points;
+        }
+         
+        let N = ctrlPoints.length;
+        let stepsPerSegment = 50;
+        for (let i = 0; i < N - 3; i++) {
+          for (let j = 0; j < stepsPerSegment; j++) {
+            let u = i + j/stepsPerSegment;
+            let t = u - i; 
+            let P0 = ctrlPoints[i];
+            let P1 = ctrlPoints[i+1];
+            let P2 = ctrlPoints[i+2];
+            let P3 = ctrlPoints[i+3];
+            let B0 = pow(1 - t, 3) / 6;
+            let B1 = (3*t*t*t - 6*t*t + 4) / 6;
+            let B2 = (-3*t*t*t + 3*t*t + 3*t + 1) / 6;
+            let B3 = t*t*t / 6;
+             
+            let x, y;
+            if (currentCurveType === 'NURBS') {
+              let w0 = (P0.w !== undefined ? P0.w : 1);
+              let w1 = (P1.w !== undefined ? P1.w : 1);
+              let w2 = (P2.w !== undefined ? P2.w : 1);
+              let w3 = (P3.w !== undefined ? P3.w : 1);
+              let W = B0*w0 + B1*w1 + B2*w2 + B3*w3;
+              let numX = B0*w0*P0.x + B1*w1*P1.x + B2*w2*P2.x + B3*w3*P3.x;
+              let numY = B0*w0*P0.y + B1*w1*P1.y + B2*w2*P2.y + B3*w3*P3.y;
+              x = numX / W;
+              y = numY / W;
+            } else {
+              x = B0*P0.x + B1*P1.x + B2*P2.x + B3*P3.x;
+              y = B0*P0.y + B1*P1.y + B2*P2.y + B3*P3.y;
+            }
+             
+            curvePoints.push({x: x, y: y});
+             
+            if (showVelocity || showAcceleration || showCurvature || showCurvatureCone) {
+              let dB0 = -0.5 * pow(1 - t, 2);
+              let dB1 = 1.5 * t*t - 2 * t;
+              let dB2 = 0.5 * (-3*t*t + 2*t + 1);
+              let dB3 = 0.5 * t*t;
+              let dx = dB0*P0.x + dB1*P1.x + dB2*P2.x + dB3*P3.x;
+              let dy = dB0*P0.y + dB1*P1.y + dB2*P2.y + dB3*P3.y;
+              curveVelocities.push({x: dx, y: dy, px: x, py: y});
+              let ddB0 = (1 - t);
+              let ddB1 = 3 * t - 2;
+              let ddB2 = 1 - 3*t;
+              let ddB3 = t;
+              let ddx = ddB0*P0.x + ddB1*P1.x + ddB2*P2.x + ddB3*P3.x;
+              let ddy = ddB0*P0.y + ddB1*P1.y + ddB2*P2.y + ddB3*P3.y;
+              curveAccelerations.push({x: ddx, y: ddy, px: x, py: y});
+            }
+          }
+        }
+      }
+    }
+     
+    if (showCurve) {
+      noFill();
+      strokeWeight(2);
+      
+      let colors = [
+        [255, 0, 0], [0, 150, 255], [0, 200, 0], [255, 150, 0], [255, 0, 255],
+        [0, 255, 255], [128, 0, 128], [255, 255, 0], [128, 128, 128], [255, 100, 100]
+      ];
+
+      if (currentCurveType == 'Catmull-Rom' && curvePoints.length > 0 && curvePoints[0].segment !== undefined) {
+        if (curvePoints.length > 0) {
+          let firstSeg = curvePoints[0];
+          stroke(colors[0][0], colors[0][1], colors[0][2]);
+          drawingContext.setLineDash([5, 5]);
+          let extStart = { x: firstSeg.p0.x - firstSeg.tangentStart.x * 0.5, y: firstSeg.p0.y - firstSeg.tangentStart.y * 0.5 };
+          line(extStart.x, extStart.y, firstSeg.p0.x, firstSeg.p0.y);
+          drawingContext.setLineDash([]);
+        }
+        for (let seg of curvePoints) {
+          let colorIndex = seg.segment % colors.length;
+          stroke(colors[colorIndex][0], colors[colorIndex][1], colors[colorIndex][2]);
+          beginShape();
+          for (let pt of seg.points) vertex(pt.x, pt.y);
+          endShape();
+        }
+        if (curvePoints.length > 0) {
+          let lastSeg = curvePoints[curvePoints.length - 1];
+          let colorIndex = lastSeg.segment % colors.length;
+          stroke(colors[colorIndex][0], colors[colorIndex][1], colors[colorIndex][2]);
+          drawingContext.setLineDash([5, 5]);
+          let extEnd = { x: lastSeg.p1.x + lastSeg.tangentEnd.x * 0.5, y: lastSeg.p1.y + lastSeg.tangentEnd.y * 0.5 };
+          line(lastSeg.p1.x, lastSeg.p1.y, extEnd.x, extEnd.y);
+          drawingContext.setLineDash([]);
+        }
+      } else {
+        if (points.length > 1) {
+          stroke(colors[0][0], colors[0][1], colors[0][2]);
+          beginShape();
+          for (let pt of curvePoints) {
+            if (pt.x !== undefined && pt.y !== undefined) vertex(pt.x, pt.y);
+          }
+          endShape();
+        } else {
+          stroke(fgColor);
+          beginShape();
+          for (let pt of curvePoints) {
+            if (pt.x !== undefined && pt.y !== undefined) vertex(pt.x, pt.y);
+          }
+          endShape();
+        }
+      }
+    }
+     
+    if (isAnimating && points.length >= 2 && currentCurveType.includes('Bézier')) {
+      drawDeCasteljau(points, animationT);
+    }
+
+    if (showCurvatureCone && curveVelocities.length > 0) {
+      drawCurvatureCones(curveVelocities, curveAccelerations);
+    }
+
+    if ((isAnimating || isPaused) && curveVelocities.length > 0) {
+      let trackingData = getPointOnCurve(animationT, curvePoints, curveVelocities, curveAccelerations);
+      if (trackingData && trackingData.position) {
+        currentTrackingPoint = trackingData.position;
+        if(isAnimating) {
+          trackingHistory.push({
+            x: trackingData.position.x,
+            y: trackingData.position.y,
+            velocity: trackingData.velocity,
+            acceleration: trackingData.acceleration,
+            t: trackingData.t
+          });
+          if (trackingHistory.length > maxHistoryLength) trackingHistory.shift();
+        }
+         
+        noStroke();
+        fill(255, 200, 0); 
+        ellipse(currentTrackingPoint.x, currentTrackingPoint.y, 12, 12);
+        if (trackingHistory.length > 1) {
+          stroke(255, 200, 0, 150);
+          strokeWeight(2);
+          for (let i = 1; i < trackingHistory.length; i++) {
+            let alpha = map(i, 0, trackingHistory.length - 1, 0, 255);
+            stroke(255, 200, 0, alpha);
+            line(trackingHistory[i-1].x, trackingHistory[i-1].y, trackingHistory[i].x, trackingHistory[i].y);
+          }
+        }
+         
+        if (showVelocity && trackingData.velocity) {
+          stroke(0, 200, 0);
+          strokeWeight(3);
+          let v = trackingData.velocity;
+          let scale = 0.4;
+          let vx = v.x * scale;
+          let vy = v.y * scale;
+          line(currentTrackingPoint.x, currentTrackingPoint.y, currentTrackingPoint.x + vx, currentTrackingPoint.y + vy);
+          push();
+          translate(currentTrackingPoint.x + vx, currentTrackingPoint.y + vy);
+          rotate(atan2(vy, vx));
+          fill(0, 200, 0);
+          noStroke();
+          triangle(0, 0, -8, -4, -8, 4);
+          pop();
+        }
+         
+        if (showAcceleration && trackingData.acceleration) {
+          stroke(255, 0, 0);
+          strokeWeight(3);
+          let a = trackingData.acceleration;
+          let scale = 0.1;
+          let ax = a.x * scale;
+          let ay = a.y * scale;
+          let len = sqrt(ax*ax + ay*ay);
+          if (len > 1e-6) {
+            line(currentTrackingPoint.x, currentTrackingPoint.y, currentTrackingPoint.x + ax, currentTrackingPoint.y + ay);
+            push();
+            translate(currentTrackingPoint.x + ax, currentTrackingPoint.y + ay);
+            rotate(atan2(ay, ax));
+            fill(255, 0, 0);
+            noStroke();
+            triangle(0, 0, -8, -4, -8, 4);
+            pop();
+          }
+        }
+         
+        let showOscillatingCircle = document.getElementById('showOscillatingCircle').checked;
+        if (showOscillatingCircle && trackingData.velocity && trackingData.acceleration) {
+          let oscCircle = calculateOscillatingCircle(trackingData.velocity, trackingData.acceleration, currentTrackingPoint);
+          if (oscCircle && oscCircle.radius < 500) {
+            stroke(255, 165, 0, 180);
+            strokeWeight(2);
+            noFill();
+            ellipse(oscCircle.centerX, oscCircle.centerY, oscCircle.radius * 2, oscCircle.radius * 2);
+            noStroke();
+            fill(255, 165, 0);
+            ellipse(oscCircle.centerX, oscCircle.centerY, 6, 6);
+            stroke(255, 165, 0, 120);
+            strokeWeight(1);
+            line(oscCircle.centerX, oscCircle.centerY, currentTrackingPoint.x, currentTrackingPoint.y);
+            fill(isDarkMode ? color(255, 165, 0) : color(200, 100, 0));
+            noStroke();
+            textAlign(LEFT, TOP);
+            textSize(12);
+            text('κ = ' + oscCircle.curvature.toFixed(4), currentTrackingPoint.x + 15, currentTrackingPoint.y - 10);
+            text('R = ' + oscCircle.radius.toFixed(1), currentTrackingPoint.x + 15, currentTrackingPoint.y + 5);
+          }
+        }
+      }
+    } else {
+      // Static Mode
+      if (true) {
+        if (showVelocity) {
+          stroke(0, 200, 0);
+          strokeWeight(1.5);
+          let vectorSpacing = 5;
+          for (let i = 0; i < curveVelocities.length; i += vectorSpacing) {
+            let v = curveVelocities[i];
+            let vx = v.x, vy = v.y;
+            let scale = 0.3;
+            let len = sqrt(vx*vx + vy*vy);
+            if (len !== 0) {
+              vx *= scale;
+              vy *= scale;
+              line(v.px, v.py, v.px + vx, v.py + vy);
+              push();
+              translate(v.px + vx, v.py + vy);
+              rotate(atan2(vy, vx));
+              line(0, 0, -6, -3);
+              line(0, 0, -6, 3);
+              pop();
+            }
+          }
+        }
+        if (showAcceleration) {
+          stroke(255, 0, 0);
+          strokeWeight(1.5);
+          let vectorSpacing = 8;
+          for (let i = 0; i < curveAccelerations.length; i += vectorSpacing) {
+            let a = curveAccelerations[i];
+            let ax = a.x, ay = a.y;
+            let scale = 0.08;
+            let len = sqrt(ax*ax + ay*ay);
+            if (len !== 0) {
+              ax *= scale;
+              ay *= scale;
+              line(a.px, a.py, a.px + ax, a.py + ay);
+              push();
+              translate(a.px + ax, a.py + ay);
+              rotate(atan2(ay, ax));
+              line(0, 0, -6, -3);
+              line(0, 0, -6, 3);
+              pop();
+            }
+          }
+        }
+        if (showCurvature) {
+          // Simple Curvature Vectors (Discrete Lines)
+          stroke(128, 0, 128);
+          strokeWeight(1.5);
+          let vectorSpacing = 10;
+          let curvatureScale = 2000; 
+
+          for (let k = 0; k < curveVelocities.length && k < curveAccelerations.length; k += vectorSpacing) {
+            let v = curveVelocities[k];
+            let a = curveAccelerations[k];
+            let vx = v.x, vy = v.y;
+            let ax = a.x, ay = a.y;
+            
+            let speedSq = vx*vx + vy*vy;
+            let speed = sqrt(speedSq);
+            
+            if (speed > 1e-6) {
+              let cross = vx * ay - vy * ax;
+              let curvature = cross / Math.pow(speed, 3);
+              let nx = -vy / speed;
+              let ny = vx / speed;
+              let tipX = v.px + nx * curvature * curvatureScale;
+              let tipY = v.py + ny * curvature * curvatureScale;
+              
+              line(v.px, v.py, tipX, tipY);
+              noStroke();
+              fill(128, 0, 128);
+              ellipse(tipX, tipY, 3, 3);
+              stroke(128, 0, 128);
+            }
+          }
+        }
+         
+        let showOscillatingCircle = document.getElementById('showOscillatingCircle').checked;
+        if (showOscillatingCircle && curveVelocities.length > 0 && curveAccelerations.length > 0) {
+          stroke(255, 165, 0, 100);
+          strokeWeight(1);
+          noFill();
+          let spacing = 15;
+          for (let i = 0; i < curveVelocities.length; i += spacing) {
+            let v = curveVelocities[i];
+            let a = curveAccelerations[i];
+            if (v && a) {
+              let oscCircle = calculateOscillatingCircle(v, a, {x: v.px, y: v.py});
+              if (oscCircle && oscCircle.radius < 300) {
+                ellipse(oscCircle.centerX, oscCircle.centerY, oscCircle.radius * 2, oscCircle.radius * 2);
+              }
+            }
+          }
+        }
+      }
+    }
+     
+    fill(fgColor);
+    noStroke();
+    textAlign(LEFT, BOTTOM);
+    for (let i = 0; i < points.length; i++) {
+      let label = '';
+      if (currentCurveType.includes('Bézier')) {
+        if ((currentCurveType == 'Quadratic Bézier' && (i == 0 || i == 2)) ||
+            (currentCurveType == 'Cubic Bézier' && (i == 0 || i == 3)) ||
+            (currentCurveType == 'Higher Order Bézier' && (i == 0 || i == points.length-1))) {
+          if (i == 0) label = 'P0';
+          else label = 'P' + (points.length - 1);
+        } else {
+          let handleIndex = i - 1;
+          label = 'T' + handleIndex;
+        }
+      } else if (currentCurveType == 'Hermite' || currentCurveType == 'Catmull-Rom' || currentCurveType == 'Cardinal Spline' || currentCurveType == 'Linear Spline') {
+        label = 'P' + i;
+      } else if (currentCurveType == 'B-Spline' || currentCurveType == 'NURBS') {
+        label = 'P' + i;
+      }
+      if (label) {
+        text(label, points[i].x + 5, points[i].y - 5);
+      }
+      if (currentCurveType == 'Hermite') {
+        let tx = points[i].x + points[i].tangentX/3;
+        let ty = points[i].y + points[i].tangentY/3;
+        text('T' + i, tx + 5, ty - 5);
+      } else if (currentCurveType == 'Cardinal Spline') {
+        let tension = parseFloat(document.getElementById('cardinalTension').value);
+        let tangentX = 0, tangentY = 0;
+        if (i == 0 && points.length > 1) {
+          tangentX = tension * (points[1].x - points[i].x);
+          tangentY = tension * (points[1].y - points[i].y);
+        } else if (i == points.length - 1 && points.length > 1) {
+          tangentX = tension * (points[i].x - points[i-1].x);
+          tangentY = tension * (points[i].y - points[i-1].y);
+        } else if (points.length > 2) {
+          tangentX = tension * (points[i+1].x - points[i-1].x);
+          tangentY = tension * (points[i+1].y - points[i-1].y);
+        }
+        if (tangentX !== 0 || tangentY !== 0) {
+          let magnitude = Math.sqrt(tangentX*tangentX + tangentY*tangentY);
+          fill(isDarkMode ? color(255, 255, 0) : color(200, 0, 0));
+          textAlign(LEFT, TOP);
+          textSize(9);
+          text(`V(${tangentX.toFixed(1)}, ${tangentY.toFixed(1)})\n|V|=${magnitude.toFixed(1)}`, points[i].x + 10, points[i].y + 10);
+        }
+      }
+    }
+  }
+   
+  function mousePressed() {
+    draggingPointIndex = -1;
+    draggingTangentIndex = -1;
+    draggingTangentSide = 0;
+    isDragging = false;
+    for (let i = points.length - 1; i >= 0; i--) {
+      if (dist(mouseX, mouseY, points[i].x, points[i].y) < 8) {
+        draggingPointIndex = i;
+        return;
+      }
+    }
+    if (currentCurveType == 'Hermite') {
+      for (let i = points.length - 1; i >= 0; i--) {
+        let p = points[i];
+        let tx = p.tangentX || 0;
+        let ty = p.tangentY || 0;
+         
+        let hx1 = p.x + tx;
+        let hy1 = p.y + ty;
+        let hx2 = p.x - tx;
+        let hy2 = p.y - ty;
+         
+        if (dist(mouseX, mouseY, hx1, hy1) < 8) {
+          draggingTangentIndex = i;
+          draggingTangentSide = 1;
+          return;
+        } else if (dist(mouseX, mouseY, hx2, hy2) < 8) {
+          draggingTangentIndex = i;
+          draggingTangentSide = -1;
+          return;
+        }
+      }
+    }
+  }
+   
+  function mouseDragged() {
+    if (draggingPointIndex >= 0) {
+      if (!isDragging) {
+        saveState();
+        isDragging = true;
+      }
+      points[draggingPointIndex].x = mouseX;
+      points[draggingPointIndex].y = mouseY;
+       
+      redraw();
+    } else if (draggingTangentIndex >= 0) {
+      if (!isDragging) {
+        saveState();
+        isDragging = true;
+      }
+      let i = draggingTangentIndex;
+      if (currentCurveType == 'Hermite') {
+        let vectorX = mouseX - points[i].x;
+        let vectorY = mouseY - points[i].y;
+        points[i].tangentX = vectorX * draggingTangentSide;
+        points[i].tangentY = vectorY * draggingTangentSide;
+      }
+      redraw();
+    }
+  }
+   
+  function mouseReleased() {
+    if (isDragging) {
+      setTimeout(saveState, 10);
+    }
+    if (draggingPointIndex == -1 && draggingTangentIndex == -1) {
+      if (mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height) {
+        saveState();
+        let newPoint = {
+          x: mouseX, 
+          y: mouseY, 
+          w: 1.0,
+          creationOrder: pointCreationOrder++
+        };
+         
+        if (currentCurveType == 'Hermite') {
+          newPoint.tangentX = 0;
+          newPoint.tangentY = 0;
+        } else {
+          newPoint.tangentX = 0;
+          newPoint.tangentY = 0;
+        }
+         
+        points.push(newPoint);
+         
+        if (currentCurveType == 'Hermite') {
+          calculateHermiteTangents();
+        }
+         
+        document.getElementById('showCurvatureCone').checked = true;
+         
+        redraw();
+        setTimeout(saveState, 10);
+      }
+    }
+    draggingPointIndex = -1;
+    draggingTangentIndex = -1;
+    draggingTangentSide = 0;
+    isDragging = false;
+  }
+</script>
+
+<!-- Technical Documentation Section -->
+<div class="container mt-4 doc-container">
+  <div class="row">
+    <div class="col-12">
+      <h2 class="mb-4" style="font-weight: 600;">
+        Mathematical Foundation & Implementation Details
+      </h2>
+       
+      <!-- Project Overview -->
+      <div class="card doc-card mb-4">
+        <div class="card-header doc-card-header">
+          <h4 class="m-0">Project Essence</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-3">
+            This interactive curve visualization system implements multiple parametric curve algorithms with real-time mathematical analysis. 
+            The project demonstrates advanced computational geometry concepts including curve interpolation, tangent vector computation, 
+            curvature analysis, and differential geometry visualization techniques.
+          </p>
+          <p class="m-0">
+            <strong>Core Innovation:</strong> Dynamic Hermite curve implementation with handle-to-handle distance calculations, 
+            providing mathematically accurate tangent relationships and intuitive user control.
+          </p>
+        </div>
+      </div>
+
+      <!-- Bézier Curves -->
+      <div class="card doc-card mb-4">
+        <div class="card-header doc-card-header">
+          <h4 class="m-0">Bézier Curves</h4>
+        </div>
+        <div class="card-body">
+          <h6 class="text-secondary">Linear Bézier (n=1):</h6>
+          <p class="mb-2">
+            Simple linear interpolation between two control points.
+          </p>
+          <div class="code-block">
+            $B(t) = (1-t)P_0 + tP_1 \quad \text{where } t \in [0,1]$
+          </div>
+           
+          <h6 class="text-warning">Quadratic Bézier (n=2):</h6>
+          <div class="code-block">
+            $B(t) = (1-t)^2P_0 + 2(1-t)tP_1 + t^2P_2$
+          </div>
+           
+          <h6 class="text-warning">Cubic Bézier (n=3):</h6>
+          <div class="code-block">
+            $B(t) = (1-t)^3P_0 + 3(1-t)^2tP_1 + 3(1-t)t^2P_2 + t^3P_3$
+          </div>
+           
+          <h6 class="text-warning">General Bézier Formula:</h6>
+          <div class="code-block">
+            $B(t) = \sum_{i=0}^{n} \binom{n}{i}(1-t)^{n-i}t^iP_i$<br>
+            <span class="text-muted" style="font-size: 14px;">where $\binom{n}{i} = \frac{n!}{i!(n-i)!}$ are binomial coefficients</span>
+          </div>
+           
+          <p class="m-0 text-muted">
+            <strong>Implementation:</strong> Uses De Casteljau's algorithm for numerical stability and recursive subdivision capabilities.
+          </p>
+        </div>
+      </div>
+
+      <!-- Hermite Curves -->
+      <div class="card doc-card mb-4">
+        <div class="card-header doc-card-header">
+          <h4 class="m-0">Hermite Curves (Advanced Implementation)</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-3 text-secondary">
+            Hermite curves provide precise control over both position and tangent continuity at curve endpoints. 
+            Unlike Bézier curves which use control points, Hermite curves directly specify tangent vectors, 
+            making them ideal for applications requiring exact derivative control such as animation paths 
+            and engineering design where velocity constraints are critical.
+          </p>
+          <h6 class="text-secondary">Mathematical Foundation:</h6>
+          <div class="code-block">
+            $H(t) = H_0(t)P_0 + H_1(t)P_1 + H_2(t)M_0 + H_3(t)M_1$
+          </div>
+           
+          <h6 class="text-secondary">Hermite Basis Functions:</h6>
+          <div class="code-block">
+            $H_0(t) = 2t^3 - 3t^2 + 1$ &nbsp; (Position at t=0)<br>
+            $H_1(t) = -2t^3 + 3t^2$ &nbsp; (Position at t=1)<br>
+            $H_2(t) = t^3 - 2t^2 + t$ &nbsp; (Tangent at t=0)<br>
+            $H_3(t) = t^3 - t^2$ &nbsp; (Tangent at t=1)
+          </div>
+           
+          <h6 class="text-secondary">Advanced Tangent Calculation System:</h6>
+          <p class="mb-2">
+            Our implementation uses a sophisticated two-pass algorithm for optimal tangent computation:
+          </p>
+           
+          <div class="code-block-highlight">
+            <strong class="text-info">Pass 1 - Initial Tangent Computation:</strong><br>
+            <div class="mt-2">
+              • <strong>Interior Points:</strong> $M_i = k \cdot (P_{i+1} - P_{i-1})$<br>
+              • <strong>Endpoints:</strong> $M_0 = k \cdot (P_1 - P_0)$, $M_n = k \cdot (P_n - P_{n-1})$<br>
+              • Where $k$ is the tangent rule factor (1/3 or 1/2)
+            </div>
+          </div>
+           
+          <div class="code-block-highlight">
+            <strong class="text-info">Pass 2 - Handle-to-Handle Refinement:</strong><br>
+            <div class="mt-2">
+              • <strong>h₀ Calculation:</strong> $|M_0| = k \cdot d(P_0, h_1)$<br>
+              • <strong>h₍ₙ₎ Calculation:</strong> $|M_n| = k \cdot d(h_{n-1}, P_n)$<br>
+              • Where $h_i$ represents handle positions: $h_i = P_i - M_i$ (left), $P_i + M_i$ (right)
+            </div>
+          </div>
+           
+          <h6 class="text-secondary">Distance Rules:</h6>
+          <div class="code-block">
+            <strong>1/3 Rule (Default):</strong> $k = \frac{1}{3}$ - Provides moderate curvature<br>
+            <strong>1/2 Rule (Optional):</strong> $k = \frac{1}{2}$ - Creates more pronounced curves
+          </div>
+           
+          <p class="m-0 text-muted">
+            <strong>Innovation:</strong> Dynamic recalculation ensures mathematical consistency when points are moved, 
+            maintaining proper tangent relationships through real-time handle-to-handle distance computation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Cardinal Splines -->
+      <div class="card doc-card mb-4">
+        <div class="card-header doc-card-header">
+          <h4 class="m-0">Cardinal Splines</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-3 text-secondary">
+            Cardinal splines represent a practical approach to curve design where tangent vectors are automatically 
+            computed from neighboring control points using a tension parameter. This automation reduces user 
+            complexity while maintaining mathematical rigor. The tension parameter 's' provides intuitive control 
+            over curve tightness, ranging from loose, flowing curves (s=0) to rigid, linear segments (s=1). 
+            This makes Cardinal splines particularly useful for data visualization and smooth interpolation tasks.
+          </p>
+          
+          <h6 class="text-warning">Tangent Vector Computation:</h6>
+          <div class="code-block">
+            $M_i = (1-s) \cdot \frac{P_{i+1} - P_{i-1}}{2}$<br>
+            <span class="text-muted" style="font-size: 14px;">where $s$ is the tension parameter (0 ≤ s ≤ 1)</span>
+          </div>
+           
+          <h6 class="text-warning">Boundary Conditions:</h6>
+          <div class="code-block">
+            $M_0 = (1-s)(P_1 - P_0)$ &nbsp; (First point)<br>
+            $M_n = (1-s)(P_n - P_{n-1})$ &nbsp; (Last point)
+          </div>
+           
+          <h6 class="text-warning">Tension Effects:</h6>
+          <div class="code-block">
+            • <strong>s = 0:</strong> Maximum curvature (Catmull-Rom equivalent)<br>
+            • <strong>s = 1:</strong> Straight lines between points<br>
+            • <strong>0 < s < 1:</strong> Interpolated curvature control
+          </div>
+           
+          <p class="m-0 text-muted">
+            <strong>Implementation:</strong> Real-time tension slider provides interactive control over curve tightness 
+            while maintaining C¹ continuity at all control points.
+          </p>
+        </div>
+      </div>
+
+      <!-- Catmull-Rom Splines -->
+      <div class="card doc-card mb-4">
+        <div class="card-header doc-card-header">
+          <h4 class="m-0">Catmull-Rom Splines</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-3 text-secondary">
+            Catmull-Rom splines represent the optimal balance between automation and natural curve appearance. 
+            As a special case of Cardinal splines with tension s = 0, they produce curves that appear most 
+            "natural" to the human eye while passing through all control points. The algorithm automatically 
+            computes tangent vectors using the finite difference method, ensuring C¹ continuity without 
+            user intervention. This makes Catmull-Rom splines the preferred choice for applications requiring 
+            smooth interpolation of data points, such as computer graphics, animation keyframing, and 
+            scientific data visualization where human aesthetic judgment is important.
+          </p>
+          <h6 class="text-secondary">Definition:</h6>
+           
+          <h6 class="text-danger">Tangent Vectors:</h6>
+          <div class="code-block">
+            $M_i = \frac{P_{i+1} - P_{i-1}}{2}$ &nbsp; (Interior points)<br>
+            $M_0 = \frac{P_1 - P_0}{2}$ &nbsp; (First point)<br>
+            $M_n = \frac{P_n - P_{n-1}}{2}$ &nbsp; (Last point)
+          </div>
+           
+          <h6 class="text-danger">Matrix Formulation:</h6>
+          <div class="code-block">
+            $\begin{bmatrix} x(t) \\ y(t) \end{bmatrix} = \begin{bmatrix} t^3 & t^2 & t & 1 \end{bmatrix} \begin{bmatrix} -1 & 3 & -3 & 1 \\ 2 & -5 & 4 & -1 \\ -1 & 0 & 1 & 0 \\ 0 & 2 & 0 & 0 \end{bmatrix} \begin{bmatrix} P_{i-1} \\ P_i \\ P_{i+1} \\ P_{i+2} \end{bmatrix}$
+          </div>
+           
+          <p class="m-0 text-muted">
+            <strong>Properties:</strong> C¹ continuous, passes through all control points, no user-adjustable tangents - 
+            purely automatic curve generation optimal for smooth data interpolation.
+          </p>
+        </div>
+      </div>
+
+      <!-- B-Splines and NURBS -->
+      <div class="card doc-card mb-4">
+        <div class="card-header doc-card-header">
+          <h4 class="m-0">B-Splines & NURBS</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-3 text-secondary">
+            B-splines (Basis splines) represent the most mathematically sophisticated curve representation 
+            in this system. They provide local control properties where moving a single control point 
+            affects only a limited portion of the curve, unlike global methods such as Bézier curves. 
+            NURBS (Non-Uniform Rational B-Splines) extend this concept by introducing rational mathematics 
+            through weight factors, enabling exact representation of conic sections and complex geometric 
+            forms. The recursive definition of B-spline basis functions ensures numerical stability and 
+            computational efficiency, making them the standard in computer-aided design (CAD) systems 
+            and professional modeling software.
+          </p>
+          <h6 class="text-secondary">B-Spline Basis Functions:</h6>
+          <div class="code-block">
+            $N_{i,0}(t) = \begin{cases} 1 & \text{if } t_i \leq t < t_{i+1} \\ 0 & \text{otherwise} \end{cases}$<br><br>
+            $N_{i,k}(t) = \frac{t - t_i}{t_{i+k} - t_i}N_{i,k-1}(t) + \frac{t_{i+k+1} - t}{t_{i+k+1} - t_{i+1}}N_{i+1,k-1}(t)$
+          </div>
+           
+          <h6 class="text-info">B-Spline Curve:</h6>
+          <div class="code-block">
+            $C(t) = \sum_{i=0}^{n} N_{i,k}(t)P_i$
+          </div>
+           
+          <h6 class="text-info">NURBS Extension:</h6>
+          <div class="code-block">
+            $C(t) = \frac{\sum_{i=0}^{n} N_{i,k}(t)w_iP_i}{\sum_{i=0}^{n} N_{i,k}(t)w_i}$<br>
+            <span class="text-muted" style="font-size: 14px;">where $w_i$ are weight factors for rational curves</span>
+          </div>
+           
+          <div class="code-block-highlight">
+            <strong class="text-info">Key Features:</strong><br>
+            • Local control: Moving one point affects limited curve segments<br>
+            • Clamped option: Curve passes through first and last control points<br>
+            • Degree flexibility: Adjustable polynomial degree for varying smoothness
+          </div>
+        </div>
+      </div>
+
+      <!-- Differential Geometry Analysis -->
+      <div class="card doc-card mb-4">
+        <div class="card-header doc-card-header">
+          <h4 class="m-0">Differential Geometry Analysis</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-3 text-secondary">
+            Differential geometry provides the mathematical framework for analyzing curve behavior through 
+            calculus-based methods. The first and second derivatives of parametric curves reveal essential 
+            properties: velocity vectors indicate direction and speed of curve traversal, while acceleration 
+            vectors reveal how this motion changes. Curvature analysis quantifies the "bendiness" of curves 
+            at any point, providing critical insights for applications in physics (particle trajectories), 
+            engineering (road design), and computer graphics (realistic animation). The osculating circle 
+            concept provides geometric intuition for curvature values, representing the "best-fitting" circle 
+            that matches both position and curvature at each curve point.
+          </p>
+          <h6 class="text-secondary">Velocity Vector (First Derivative):</h6>
+          <div class="code-block">
+            $\mathbf{v}(t) = \frac{d\mathbf{C}(t)}{dt} = \left(\frac{dx}{dt}, \frac{dy}{dt}\right)$
+          </div>
+           
+          <h6 class="text-danger">Acceleration Vector (Second Derivative):</h6>
+          <div class="code-block">
+            $\mathbf{a}(t) = \frac{d^2\mathbf{C}(t)}{dt^2} = \left(\frac{d^2x}{dt^2}, \frac{d^2y}{dt^2}\right)$
+          </div>
+           
+          <h6 class="text-danger">Curvature Calculation:</h6>
+          <div class="code-block">
+            $\kappa(t) = \frac{|\mathbf{v} \times \mathbf{a}|}{|\mathbf{v}|^3} = \frac{|x'y'' - y'x''|}{(x'^2 + y'^2)^{3/2}}$
+          </div>
+           
+          <h6 class="text-danger">Curvature Comb (Porcupine Plot):</h6>
+          <div class="code-block-highlight" style="border-left-color: #ff4444; background: rgba(255, 68, 68, 0.05);">
+            The Curvature Comb draws vectors perpendicular to the curve with lengths proportional to curvature magnitude ($\kappa$). Connecting these vector tips creates a "spine" that visualizes the derivative of curvature, making it easy to spot geometric discontinuities or flat spots.
+          </div>
+           
+          <h6 class="text-danger">Osculating Circle:</h6>
+          <div class="code-block">
+            $R = \frac{1}{|\kappa|}$ &nbsp; (Radius of curvature)<br>
+            $\mathbf{C}_{center} = \mathbf{C}(t) + R \cdot \mathbf{n}(t)$ &nbsp; (Circle center)<br>
+            <span class="text-muted" style="font-size: 14px;">where $\mathbf{n}(t)$ is the unit normal vector</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true
+    },
+    options: {
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    startup: {
+      ready: function () {
+        MathJax.startup.defaultReady();
+        MathJax.startup.promise.then(function () {
+          console.log('MathJax initial typesetting complete');
+        });
+      }
+    }
+  };
+</script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</body>
+</html>
